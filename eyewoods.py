@@ -1153,61 +1153,67 @@ class DataWorker(QThread):
                     )
                     return
 
-        event_df = pl.LazyFrame(
-            all_events,
-            schema={
-                "start": pl.Duration("ms"),
-                "end": pl.Duration("ms"),
-                "text": pl.String,
-                "line_index": pl.Int32,
-                "episode": pl.Categorical(
-                    pl.Categories(name="episode", physical=pl.UInt16)
-                ),
-                "track": pl.Enum(self.project_config.get_track_names()),
-                "actor": pl.Categorical(
-                    pl.Categories(name="actor", physical=pl.UInt16)
-                ),
-                "is_comment": pl.Boolean,
-                "sub_source": pl.Enum(SubtitleSource),
-            },
-            orient="row",
-        )
-        # Give a unique index to every event
-        event_df = event_df.with_row_index("id")
-        # Find lines from across tracks that have timing overlap
-        overlaps_df = (
-            event_df.join(event_df, how="cross")
-            .filter(
-                (pl.col("track") != pl.col("track_right"))
-                & (pl.col("episode") == pl.col("episode_right"))
-                & (pl.col("start") <= pl.col("end_right"))
-                & (pl.col("start_right") <= pl.col("end"))
+        try:
+            event_df = pl.LazyFrame(
+                all_events,
+                schema={
+                    "start": pl.Duration("ms"),
+                    "end": pl.Duration("ms"),
+                    "text": pl.String,
+                    "line_index": pl.Int32,
+                    "episode": pl.Categorical(
+                        pl.Categories(name="episode", physical=pl.UInt16)
+                    ),
+                    "track": pl.Enum(self.project_config.get_track_names()),
+                    "actor": pl.Categorical(
+                        pl.Categories(name="actor", physical=pl.UInt16)
+                    ),
+                    "is_comment": pl.Boolean,
+                    "sub_source": pl.Enum(SubtitleSource),
+                },
+                orient="row",
             )
-            .select(pl.all().name.replace(r"^(.+)_right$", "overlap_$1"))
-            .drop(
-                [
-                    "overlap_start",
-                    "overlap_end",
-                    "overlap_line_index",
-                    "overlap_episode",
-                ]
-            )
-        )
-
-        # Merge overlap lines into the original events to include lines that had no overlap
-        # Format timestamps into strings
-        event_df = (
-            event_df.join(overlaps_df, on="id", how="left")
-            .with_columns(pl.col("start").dt.total_seconds().alias("timestamp"))
-            .with_columns(
-                pl.col("timestamp").map_elements(
-                    lambda s: f"{s // 3_600}:{(s % 3_600) // 60:02d}:{(s % 60):02d}",
-                    return_dtype=pl.String,
+            # Give a unique index to every event
+            event_df = event_df.with_row_index("id")
+            # Find lines from across tracks that have timing overlap
+            overlaps_df = (
+                event_df.join(event_df, how="cross")
+                .filter(
+                    (pl.col("track") != pl.col("track_right"))
+                    & (pl.col("episode") == pl.col("episode_right"))
+                    & (pl.col("start") <= pl.col("end_right"))
+                    & (pl.col("start_right") <= pl.col("end"))
+                )
+                .select(pl.all().name.replace(r"^(.+)_right$", "overlap_$1"))
+                .drop(
+                    [
+                        "overlap_start",
+                        "overlap_end",
+                        "overlap_line_index",
+                        "overlap_episode",
+                    ]
                 )
             )
-            .sort("id")
-            .collect()
-        )
+
+            # Merge overlap lines into the original events to include lines that had no overlap
+            # Format timestamps into strings
+            event_df = (
+                event_df.join(overlaps_df, on="id", how="left")
+                .with_columns(pl.col("start").dt.total_seconds().alias("timestamp"))
+                .with_columns(
+                    pl.col("timestamp").map_elements(
+                        lambda s: (
+                            f"{s // 3_600}:{(s % 3_600) // 60:02d}:{(s % 60):02d}"
+                        ),
+                        return_dtype=pl.String,
+                    )
+                )
+                .sort("id")
+                .collect()
+            )
+        except pl.PolarsError as err:
+            self.error.emit(("Error while trying to preprocess data.", f"{err=}"))
+            return
 
         self.done.emit(event_df)
 
