@@ -683,7 +683,9 @@ class SearchPage(QWidget):
         self.regex_toggle.setToolTip(
             f"Regular expression ({regex_shorcut.toString(QKeySequence.SequenceFormat.NativeText)})"
         )
-        self.regex_toggle.setChecked(settings.value("search/regex", False))
+        self.regex_toggle.setChecked(
+            settings.value("search/regex", defaultValue=False, type=bool)
+        )
         self.regex_toggle.triggered.connect(
             lambda checked: settings.setValue("search/regex", checked)
         )
@@ -701,7 +703,9 @@ class SearchPage(QWidget):
         self.case_toggle.setToolTip(
             f"Case sensitive ({case_shorcut.toString(QKeySequence.SequenceFormat.NativeText)})"
         )
-        self.case_toggle.setChecked(settings.value("search/case", False))
+        self.case_toggle.setChecked(
+            settings.value("search/case", defaultValue=False, type=bool)
+        )
         self.case_toggle.triggered.connect(
             lambda checked: settings.setValue("search/case", checked)
         )
@@ -719,7 +723,9 @@ class SearchPage(QWidget):
         self.word_toggle.setToolTip(
             f"Whole word ({word_shorcut.toString(QKeySequence.SequenceFormat.NativeText)})"
         )
-        self.word_toggle.setChecked(settings.value("search/word", False))
+        self.word_toggle.setChecked(
+            settings.value("search/word", defaultValue=False, type=bool)
+        )
         self.word_toggle.triggered.connect(
             lambda checked: settings.setValue("search/word", checked)
         )
@@ -1245,7 +1251,7 @@ class PreferencesWindow(QMainWindow):
         mpv_label.setObjectName("subheading")
         root.addWidget(mpv_label)
 
-        mpv_path_box = QLineEdit(settings.value("prefs/mpv", ""))
+        mpv_path_box = QLineEdit(settings.value("prefs/mpv", defaultValue="", type=str))
         mpv_path_box.setPlaceholderText("mpv")
         mpv_path_box.textChanged.connect(
             lambda text: settings.setValue("prefs/mpv", text)
@@ -1256,7 +1262,9 @@ class PreferencesWindow(QMainWindow):
         auto_load_checkbox = QCheckBox(
             "Immediately load subs when opening a config file"
         )
-        auto_load_checkbox.setChecked(settings.value("prefs/auto_load", False))
+        auto_load_checkbox.setChecked(
+            settings.value("prefs/auto_load", defaultValue=False, type=bool)
+        )
         auto_load_checkbox.checkStateChanged.connect(
             lambda state: settings.setValue(
                 "prefs/auto_load", state == Qt.CheckState.Checked
@@ -1266,7 +1274,9 @@ class PreferencesWindow(QMainWindow):
 
         root.addSpacing(5)
         comments_checkbox = QCheckBox("Display comments in results")
-        comments_checkbox.setChecked(settings.value("prefs/comments_on", True))
+        comments_checkbox.setChecked(
+            settings.value("prefs/comments_on", defaultValue=True, type=bool)
+        )
         comments_checkbox.checkStateChanged.connect(
             lambda state: settings.setValue(
                 "prefs/comments_on", state == Qt.CheckState.Checked
@@ -1278,7 +1288,9 @@ class PreferencesWindow(QMainWindow):
         linebreaks_checkbox = QCheckBox(
             "Display line break and non-breaking space characters in results"
         )
-        linebreaks_checkbox.setChecked(settings.value("prefs/linebreaks_on", False))
+        linebreaks_checkbox.setChecked(
+            settings.value("prefs/linebreaks_on", defaultValue=False, type=bool)
+        )
         linebreaks_checkbox.checkStateChanged.connect(
             lambda state: settings.setValue(
                 "prefs/linebreaks_on", state == Qt.CheckState.Checked
@@ -1295,7 +1307,11 @@ class MainWindow(QMainWindow):
 
         self.settings = QSettings()
         self.setWindowTitle(QApplication.applicationName())
-        self.resize(self.settings.value("mainwindow/size", QSize(900, 680)))
+        self.resize(
+            self.settings.value(
+                "mainwindow/size", defaultValue=QSize(900, 680), type=QSize
+            )
+        )
         self.setMinimumSize(640, 480)
 
         self._stack = QStackedWidget()
@@ -1459,7 +1475,7 @@ class MainWindow(QMainWindow):
         while self._stack.count() > 1:
             self._stack.removeWidget(self._stack.currentWidget())
 
-        if self.settings.value("prefs/auto_load", False):
+        if self.settings.value("prefs/auto_load", defaultValue=False, type=bool):
             self._on_confirm_selection()
 
     def open_file(self):
