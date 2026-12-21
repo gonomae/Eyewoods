@@ -542,6 +542,7 @@ class ResultItemDelegate(QStyledItemDelegate):
         painter.save()
 
         doc = QTextDocument()
+        doc.setDefaultFont(option.font)
         doc.setHtml(option.text)
         doc.setTextWidth(option.rect.width())
 
@@ -561,6 +562,7 @@ class ResultItemDelegate(QStyledItemDelegate):
     def sizeHint(self, option, index):
         self.initStyleOption(option, index)
         doc = QTextDocument()
+        doc.setDefaultFont(option.font)
         doc.setHtml(option.text)
         # Make sure we don't line break the first two columns
         if index.column() >= 2:
@@ -803,6 +805,7 @@ class SearchPage(QWidget):
 
     def _apply_column_sizing(self):
         episode_doc = QTextDocument()
+        episode_doc.setDefaultFont(self.tree.font())
         episode_doc.setHtml("Episode")
         episode_width = episode_doc.idealWidth()
         for ep in self._event_df["episode"].unique():
@@ -812,6 +815,7 @@ class SearchPage(QWidget):
         self.tree.setColumnWidth(0, int(episode_width) + 24)
 
         time_doc = QTextDocument()
+        time_doc.setDefaultFont(self.tree.font())
         time_doc.setHtml("Timestamp")
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         self.tree.setColumnWidth(1, int(time_doc.idealWidth()) + 16)
