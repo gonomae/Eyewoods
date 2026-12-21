@@ -12,7 +12,8 @@ a = Analysis(
     datas=[
         ("build/version.txt", "."), 
         ("style.qss", "."), 
-        ("theme.toml", ".")
+        ("theme.toml", "."),
+        ("fonts", "fonts")
     ],
     hiddenimports=[],
     hookspath=[],

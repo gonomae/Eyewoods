@@ -27,6 +27,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import (
     QAction,
+    QFontDatabase,
     QKeySequence,
     QPainter,
     QStandardItem,
@@ -1524,8 +1525,9 @@ def main():
     app = Eyewoods(sys.argv)
     app.setOrganizationName("Gonomae")
     app.setApplicationName("Eyewoods")
+    base_path = Path(__file__).resolve().parent
     if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        version_path = Path(__file__).resolve().with_name("version.txt")
+        version_path = base_path / "version.txt"
         with open(version_path, "r") as f:
             version = f.read()
         app.setApplicationVersion(version)
@@ -1534,10 +1536,12 @@ def main():
 
     pl.Config.set_engine_affinity("streaming")
 
-    theme_path = Path(__file__).resolve().with_name("theme.toml")
+    QFontDatabase.addApplicationFont(str(base_path / "fonts/Inter.ttf"))
+
+    theme_path = base_path / "theme.toml"
     with open(theme_path, "rb") as f:
         theme = tomllib.load(f)
-    style_path = Path(__file__).resolve().with_name("style.qss")
+    style_path = base_path / "style.qss"
     with open(style_path) as f:
         sheet = f.read().format_map(theme)
         app.setStyleSheet(sheet)
