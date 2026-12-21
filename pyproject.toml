@@ -5,14 +5,17 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "ass>=1.0.3",
-    "polars>=1.41.2",
-    "pyside6>=6.11.1",
+    "polars>=2.1",
+    "pyside6>=6.12.1",
     "srt>=3.5.3",
     "tomli-w>=1.2.0",
 ]
 
 [dependency-groups]
 dev = [
-    "pyinstaller>=6.20.0",
-    "ruff>=0.16.2",
+    "pyinstaller>=6.22.3",
+    "ruff>=0.17.8",
 ]
+
+[tool.setuptools]
+py-modules = []
