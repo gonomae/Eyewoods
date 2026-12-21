@@ -1545,6 +1545,7 @@ def main():
     with open(style_path) as f:
         sheet = f.read().format_map(theme)
         app.setStyleSheet(sheet)
+    app.setStyle("Fusion")
 
     window = MainWindow(app.project_config)
     app.file_opened.connect(window.load_project_config)
